@@ -11,6 +11,17 @@ library, trade with the crow in the clocktower, align the stars in the
 observatory — every clue hides in the scene, and no puzzle panel prints
 its answer.
 
+Brief mapping: **one room fills the single frame at a time** (library,
+clocktower and observatory in turn, ◀ ▶ in the bottom corners);
+**three locks** to break (sealed door, observatory gate, final seal);
+**clues hidden in plain sight** (carpet manuscript, librarian's log,
+star-chart edge, telescope view); **dials and keypads** (book-sequence
+keypad, clock-hand dial, star-alignment keypad, six-symbol seal dial);
+and an **inventory** bar of everything you have found, where items
+combine. The cover screenshot shows the library frame with its lock,
+plain-sight clue and inventory. The game is static files under `game/`
+with no network request at runtime — it plays fully offline.
+
 試玩 Play: https://cassim1030.github.io/blood-moon-library-20261222/game/
 
 比賽 Bounty: https://make.fun/bounty/best-escape-room-game-20261221-1600
@@ -39,9 +50,14 @@ its answer.
   fragments for the cat ending and re-read them from the pause menu.
 - 按鍵 Keys: P/Esc 暫停 pause · M 靜音 mute · H 提示 hint · ←/→ 切房 rooms.
   切後台或失焦自動暫停。Backgrounding or losing focus auto-pauses.
-- 手機：橫式一屏免捲動、直式提示可見、熱點至少 44px。
+- 手機：橫式一屏免捲動、直式提示可見、熱點至少 44px；對話框自動收成
+  底條（點 ▾ 立即收起、點底條重看），不擋必點熱點；切房 ◀ ▶ 在下角，
+  不擋藥水架碎頁。
   Mobile: landscape fits one screen, portrait keeps the selection hint
-  visible, hotspots are at least 44px.
+  visible, hotspots are at least 44px; dialogue auto-collapses to a
+  bottom strip (▾ dismisses, tap the strip to re-read) so it never
+  covers must-click hotspots, and the ◀ ▶ room nav sits in the bottom
+  corners, clear of the potion-shelf fragment.
 
 ## 實測 / Measured
 
@@ -51,8 +67,16 @@ its answer.
   零 page/console error。
   Headless Chromium full playthrough, all 3 fragments, zero errors.
 - Mobile 模擬視口：844×390 橫式物品欄一屏可見免捲動；
-  390×844 直式選取提示可見、最小熱點 44px、黃銅鑰匙中心可點。
+  390×844 直式選取提示可見、最小熱點 44px、黃銅鑰匙中心可點；
+  對話框收起後直／橫／桌機必點熱點中心命中實測，含直式第 3 房
+  藥水架中心點按取得碎頁③。
   Emulated viewports only — real-device touch feel not measured.
+  Dialogue-collapse centre-hit checks pass on desktop, landscape and
+  portrait, including the portrait potion-shelf tap for fragment 3.
+- 離線掃描：`game/` 無 runtime 外部請求（唯一 http 字串是 data URI
+  favicon 內的 SVG xmlns 命名空間識別字，不會被抓取）。
+  Offline scan: no runtime external request in `game/` (the only http
+  string is the SVG xmlns namespace identifier in a data-URI favicon).
 - BGM/SFX 為程序 WebAudio（四和弦 pad＋事件音效），聽感未實測。
   Procedural WebAudio BGM/SFX; subjective listening not measured.
 

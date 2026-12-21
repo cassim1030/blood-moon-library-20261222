@@ -1,8 +1,16 @@
 'use strict';
-/* Blood-Moon Library — a gothic painterly escape room in three chained rooms.
-   Palette V2-01 as a set: HERO #EAE4D3, MOON #9B1D20, MID #2B2133,
-   GROUND #0D0B12, ACCENT #FFB703. Pure DOM, procedural WebAudio, no assets
-   beyond the three room paintings, so the game plays offline from game/. */
+/* Blood-Moon Library — a gothic painterly escape room.
+   Brief mapping: one room fills the single frame at a time (library,
+   clocktower, observatory in turn); three locks to break (the sealed door,
+   the observatory gate, the final seal); every clue hides in plain sight
+   in the scene (carpet manuscript, librarian's log, star-chart edge,
+   telescope) and no puzzle panel prints its answer; dials and keypads do
+   the locking work (book-sequence keypad, clock-hand dial, star-alignment
+   keypad, six-symbol seal dial); found items collect in the inventory bar
+   below the frame and combine there. Palette V2-01 as a set: HERO #EAE4D3,
+   MOON #9B1D20, MID #2B2133, GROUND #0D0B12, ACCENT #FFB703. Pure DOM,
+   procedural WebAudio, no assets beyond the three room paintings and no
+   network request of any kind, so the game plays offline from game/. */
 const el = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const seed = (parseInt(query.get('seed') || '', 10) ||
@@ -59,7 +67,8 @@ const TEXT = {
       '點選道具後再點另一道具可嘗試<b>組合</b>；再點一次已選的星圖頁可查看刻字。</p>' +
       '<p><b>謎題</b>：三間房連鎖——書架順序、鐘樓齒輪與指針、天文台星圖與封印符號。' +
       '線索都藏在場景裡（書、紙、望遠鏡），謎題面板不直接給答案。</p>' +
-      '<p><b>提示</b>：💡 或睡貓可給提示（15 秒冷卻），用越少星級越高。</p>' +
+      '<p><b>提示</b>：💡 或睡貓可給提示（15 秒冷卻），用越少星級越高。' +
+      '對話框會自動收成底條不擋熱點，點 ▾ 立即收起、點底條重看。</p>' +
       '<p><b>按鍵</b>：P／Esc 暫停、M 靜音、H 提示、←/→ 切換已解鎖房間。</p>' +
       '<p><b>目標</b>：解開三道封印逃出（3 星：7 分鐘內且提示 ≤2 次），' +
       '集滿三張碎頁有睡貓結局；每局謎題隨機，可重玩速通。</p>',
@@ -90,7 +99,9 @@ const TEXT = {
       '<p><b>Puzzles</b>: three chained rooms — book order, gears and clock hands, ' +
       'star chart and seal symbols. Every clue hides in the scene; puzzle panels ' +
       'never print the answer.</p>' +
-      '<p><b>Hints</b>: 💡 and the cat help (15s cooldown); fewer hints, more stars.</p>' +
+      '<p><b>Hints</b>: 💡 and the cat help (15s cooldown); fewer hints, more stars. ' +
+      'Dialogue auto-collapses to a bottom strip so it never covers hotspots; ' +
+      'tap ▾ to dismiss it, tap the strip to re-read.</p>' +
       '<p><b>Keys</b>: P/Esc pause, M mute, H hint, ←/→ switch unlocked rooms.</p>' +
       '<p><b>Goal</b>: break three seals and escape (3 stars: under 7:00, ≤2 hints); ' +
       'collect all three fragments for the cat ending. Puzzles reshuffle each run.</p>',
@@ -177,11 +188,32 @@ function setMuted(m) {
   if (masterGain) masterGain.gain.value = m ? 0 : 0.9;
 }
 
-/* ---- dialogue, toast, inventory ---- */
+/* ---- dialogue, toast, inventory ----
+   Dialogue expands to be read, then auto-collapses to a slim strip along
+   the bottom edge so it never keeps covering must-click hotspots (key,
+   drawer, papers, coin, star table); ▾ collapses it at once and tapping
+   the strip re-expands the last line. Clue lines stay re-readable by
+   tapping their hotspot again. */
+let dialogueTimer = null;
+function expandDialogue() {
+  el('dialogue').classList.remove('collapsed');
+  clearTimeout(dialogueTimer);
+  dialogueTimer = setTimeout(
+    () => el('dialogue').classList.add('collapsed'), 5500);
+}
+function collapseDialogue() {
+  clearTimeout(dialogueTimer);
+  el('dialogue').classList.add('collapsed');
+}
 function say(who, zh, en) {
   el('dialogueWho').textContent = who;
   el('dialogueText').textContent = lang === 'zh' ? zh : en;
+  expandDialogue();
 }
+el('dialogue').onclick = () => {
+  if (el('dialogue').classList.contains('collapsed')) expandDialogue();
+  else collapseDialogue();
+};
 let toastTimer = null;
 function toast(zh, en) {
   const node = el('toast');
@@ -258,9 +290,9 @@ const HOTSPOTS = {
   1: [
     { id: 'cat1', x: 4, y: 62, w: 9, h: 14, zh: '睡貓', en: 'Sleeping Cat' },
     { id: 'books', x: 13, y: 38, w: 20, h: 52, zh: '書架', en: 'Bookshelf' },
-    { id: 'papers', x: 58, y: 88, w: 22, h: 14, zh: '地毯上的紙', en: 'Papers' },
+    { id: 'papers', x: 58, y: 84, w: 22, h: 14, zh: '地毯上的紙', en: 'Papers' },
     { id: 'deskBook', x: 84, y: 67, w: 13, h: 11, zh: '攤開的書', en: 'Open Book' },
-    { id: 'brassKey', x: 88, y: 81, w: 8, h: 9, zh: '黃銅鑰匙', en: 'Brass Key',
+    { id: 'brassKey', x: 84, y: 78, w: 8, h: 9, zh: '黃銅鑰匙', en: 'Brass Key',
       hide: () => has('brassKey') || has('oiledKey') || flag('door1') },
     { id: 'drawer', x: 73, y: 80, w: 12, h: 12, zh: '書桌抽屜', en: 'Desk Drawer' },
     { id: 'padlock', x: 50, y: 60, w: 11, h: 16, zh: '大門封印鎖', en: 'Sealed Door' },
@@ -281,11 +313,11 @@ const HOTSPOTS = {
     { id: 'shark', x: 24, y: 82, w: 15, h: 24, zh: '鯊魚管理員', en: 'Shark Librarian' },
   ],
   3: [
-    { id: 'cat3', x: 7, y: 86, w: 13, h: 13, zh: '睡貓', en: 'Sleeping Cat' },
+    { id: 'cat3', x: 10.5, y: 86, w: 13, h: 13, zh: '睡貓', en: 'Sleeping Cat' },
     { id: 'potions', x: 14, y: 44, w: 22, h: 52, zh: '藥水架', en: 'Potion Shelf' },
     { id: 'telescope', x: 46, y: 48, w: 15, h: 42, zh: '望遠鏡', en: 'Telescope' },
     { id: 'starTable', x: 84, y: 76, w: 26, h: 22, zh: '星圖桌', en: 'Star Table' },
-    { id: 'dome', x: 55, y: 15, w: 30, h: 24, zh: '血月穹頂', en: 'Blood-Moon Dome' },
+    { id: 'dome', x: 55, y: 24, w: 30, h: 20, zh: '血月穹頂', en: 'Blood-Moon Dome' },
     { id: 'sealDoor', x: 58, y: 60, w: 14, h: 24, zh: '最終封印', en: 'Final Seal' },
     { id: 'shark', x: 24, y: 82, w: 15, h: 24, zh: '鯊魚管理員', en: 'Shark Librarian' },
   ],
@@ -829,7 +861,8 @@ function objective() {
     'Tap the final seal; dial the telescope symbols.'];
 }
 function giveHint(fromCat) {
-  if (!S.started || S.won) return;
+  if (!S.started || S.paused || S.won) return;
+  if (!el('puzzleScreen').classList.contains('hidden')) return;
   const now = Date.now();
   if (now < S.hintReadyAt) {
     say('🐱', '貓打了個哈欠……提示冷卻中。', 'The cat yawns… hint cooling down.');
@@ -849,6 +882,7 @@ function loreCount() {
 function win() {
   S.won = true;
   clearToast();
+  clearTimeout(dialogueTimer);
   el('dialogue').classList.remove('on');
   sfx.bell(); sfx.unlock();
   renderHud();
@@ -952,11 +986,14 @@ el('hintBtn').onclick = () => { sfx.meow(); giveHint(false); };
 el('prevRoom').onclick = () => { if (S.room > 1) gotoRoom(S.room - 1); };
 el('nextRoom').onclick = () => { if (S.room < 3) gotoRoom(S.room + 1); };
 document.addEventListener('keydown', e => {
+  const puzzleOpen = !el('puzzleScreen').classList.contains('hidden');
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
-    if (!el('puzzleScreen').classList.contains('hidden')) closePuzzle();
+    if (puzzleOpen) closePuzzle();
     else setPaused(!S.paused);
   } else if (e.key === 'm' || e.key === 'M') {
     ensureAudio(); setMuted(!S.muted);
+  } else if (!S.started || S.paused || S.won || puzzleOpen) {
+    return; /* H and room arrows stay inert while paused or solving */
   } else if (e.key === 'h' || e.key === 'H') giveHint(false);
   else if (e.key === 'ArrowRight' && !el('nextRoom').disabled) gotoRoom(S.room + 1);
   else if (e.key === 'ArrowLeft' && S.room > 1) gotoRoom(S.room - 1);

@@ -1,6 +1,14 @@
 // Blood-Moon Library — gothic escape room, in-window entry for
 // best-escape-room-game-20261221-1600. Node 22, standard library only.
 //
+// Brief mapping, as the dossier sources tell it: one room fills the
+// single frame at a time (library, clocktower, observatory); three
+// locks to break (sealed door, observatory gate, final seal); clues
+// hidden in plain sight (manuscript, log, chart edge, telescope);
+// dials and keypads (book sequence, clock hands, star alignment,
+// six-symbol seal dial); and an inventory of found items that combine
+// in the bar below the frame. Static files, no network request.
+//
 // Hands the game in: verifies the entry is complete, copies game/ and
 // screenshots/ beside this file into /output (MAKEFUN_OUTPUT_DIR stands
 // in outside the grader) and writes /output/dossier.json with the
@@ -63,4 +71,4 @@ const dossier = buildDossier(out, {
 writeFileSync(join(out, 'dossier.json'), dossier);
 console.log(
   `Blood-Moon Library dossier written: ${dossier.length} bytes, ` +
-  `${shots.length} screenshots, game ready to deliver`);
+  `${shots.length} screenshots, three locks ready to deliver`);

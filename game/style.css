@@ -52,18 +52,38 @@ body{background:radial-gradient(120% 90% at 50% 0%,#2B2133 0%,#0D0B12 62%)}
   border-radius:999px;font-size:clamp(14px,2.4vw,20px);opacity:0;
   transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;max-width:88%}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#dialogue{visibility:hidden;pointer-events:none;position:absolute;left:50%;bottom:4.5%;
-  transform:translateX(-50%);width:min(760px,92%);z-index:18;background:rgba(13,11,18,.86);
+/* Dialogue auto-collapses to a slim strip (and ▾ dismisses it at once) so it
+   never keeps covering must-click hotspots along the bottom of the room;
+   the collapsed strip sits below every hotspot centre and re-expands on tap.
+   While expanded its body is click-through, only the ▾ button takes clicks. */
+#dialogue{visibility:hidden;pointer-events:none;position:absolute;left:50%;bottom:3%;
+  transform:translateX(-50%);width:min(680px,88%);z-index:18;background:rgba(13,11,18,.86);
   border:1px solid rgba(234,228,211,.4);border-left:4px solid #9B1D20;border-radius:12px;
-  padding:10px 16px 8px;backdrop-filter:blur(3px)}
+  padding:9px 42px 7px 16px;backdrop-filter:blur(3px);
+  transition:bottom .25s ease,width .25s ease,padding .25s ease}
 #dialogue.on{visibility:visible}
 #dialogueWho{color:#FFB703;font-size:13px;letter-spacing:.14em}
 #dialogueText{margin:2px 0 4px;font-size:clamp(14px,2.1vw,18px);line-height:1.45}
-#roomNav{position:absolute;inset:auto 10px 44% 10px;display:flex;
+#dialogueClose{position:absolute;top:5px;right:6px;width:28px;height:28px;
+  border-radius:50%;border:1px solid rgba(255,183,3,.55);
+  background:rgba(43,33,51,.92);color:#FFB703;font-size:14px;line-height:1;
+  cursor:pointer;pointer-events:auto;padding:0}
+#dialogueClose:hover{background:#9B1D20;color:#fff}
+#dialogue.collapsed{bottom:0;width:100%;border-radius:0;border-left:0;
+  border-right:0;border-bottom:0;padding:3px 42px 3px 12px;cursor:pointer;
+  pointer-events:auto;background:rgba(13,11,18,.78)}
+#dialogue.collapsed #dialogueWho{display:none}
+#dialogue.collapsed #dialogueText{white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:12.5px;line-height:1.55;margin:0;opacity:.85}
+#dialogue.collapsed #dialogueClose{top:1px;width:24px;height:24px;
+  transform:rotate(180deg)}
+/* Room nav lives in the bottom corners, clear of every hotspot centre
+   (the old mid-height ◀ sat on the potion shelf in portrait). */
+#roomNav{position:absolute;left:8px;right:8px;bottom:32px;display:flex;
   justify-content:space-between;z-index:15;pointer-events:none}
-.navBtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;
-  border:1px solid rgba(255,183,3,.6);background:rgba(13,11,18,.72);
-  color:#EAE4D3;font-size:18px;cursor:pointer}
+.navBtn{pointer-events:auto;width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(255,183,3,.6);background:rgba(13,11,18,.66);
+  color:#EAE4D3;font-size:17px;cursor:pointer;padding:0}
 .navBtn:disabled{opacity:.22;cursor:default;pointer-events:none}
 .overlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;
   justify-content:center;background:rgba(13,11,18,.45);padding:14px}
@@ -108,12 +128,13 @@ h2{margin:6px 0 10px;font-size:clamp(20px,3.6vw,30px);letter-spacing:.18em}
 #rotateHint{display:none;text-align:center;opacity:.75;font-size:13px;margin:6px 0 0}
 @media (orientation:portrait){
   #rotateHint{display:block}
-  #dialogue{bottom:3%}
-  .navBtn{width:44px;height:44px}
   #wrap{justify-content:center}
 }
 @media (max-height:500px){
   #toast{top:58px;font-size:13px;padding:6px 12px}
+  #hud{padding:5px 8px}
+  .iconBtn{min-width:36px;height:36px;font-size:14px}
+  #timer{font-size:13px;padding:4px 8px}
 }
 /* puzzle panels */
 .puzzlePanel{max-width:560px}
@@ -156,10 +177,12 @@ h2{margin:6px 0 10px;font-size:clamp(20px,3.6vw,30px);letter-spacing:.18em}
   #roomName{font-size:12px;max-width:74px;line-height:1.25}
   #seals{display:none}
   #timer{font-size:12px;padding:4px 7px}
-  .iconBtn{min-width:40px;height:40px;font-size:13px;padding:0 6px}
+  .iconBtn{min-width:36px;height:36px;font-size:13px;padding:0 5px}
   .hudLeft,.hudRight{gap:5px}
-  #dialogue{width:96%;padding:7px 11px 5px;bottom:2%}
+  #dialogue{width:92%;padding:6px 38px 5px 11px;bottom:2%}
+  #dialogue.collapsed{width:100%;padding:3px 38px 3px 10px}
   #dialogueText{font-size:13px;line-height:1.35}
+  #dialogue.collapsed #dialogueText{font-size:12px}
   #inventoryBar{min-height:62px;padding:7px 10px;gap:8px;flex-wrap:wrap}
   .invItem{width:48px;height:48px;font-size:23px}
   #selectedHint{order:3;flex-basis:100%;max-width:none;font-size:12px;min-height:16px}
