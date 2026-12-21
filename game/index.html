@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Blood-Moon Library 血月圖書館</title>
+<meta name="description" content="A gothic painterly point-and-click escape room. Help the shark librarian break three seals before dawn.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌕</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="wrap">
+  <section id="stage" aria-label="Blood-Moon Library game stage">
+    <img id="roomImg" alt="">
+    <div id="vignette"></div>
+    <div id="hotspots"></div>
+    <header id="hud">
+      <div class="hudLeft">
+        <span id="roomName">血月圖書館</span>
+        <span id="seals" title="Seals">🔒🔒🔒</span>
+      </div>
+      <div class="hudRight">
+        <span id="timer">00:00</span>
+        <button id="hintBtn" class="iconBtn" title="Hint / 提示">💡</button>
+        <button id="muteBtn" class="iconBtn" title="Sound (M)">🔊</button>
+        <button id="langBtn" class="iconBtn wide" title="Language">EN</button>
+        <button id="pauseBtn" class="iconBtn" title="Pause (P / Esc)">❚❚</button>
+      </div>
+    </header>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="dialogue"><span id="dialogueWho"></span><p id="dialogueText"></p></div>
+    <nav id="roomNav">
+      <button id="prevRoom" class="navBtn">◀</button>
+      <button id="nextRoom" class="navBtn">▶</button>
+    </nav>
+
+    <section id="titleScreen" class="overlay">
+      <div class="panel titlePanel">
+        <p class="kicker">A GOTHIC ESCAPE ROOM</p>
+        <h1>BLOOD-MOON<br>LIBRARY</h1>
+        <h2>血月圖書館</h2>
+        <p id="storyText" class="story"></p>
+        <button id="startBtn" class="bigBtn"></button>
+        <button id="howBtn" class="ghostBtn"></button>
+        <p id="bestLine" class="best"></p>
+        <p class="credit" id="creditLine">三道封印 · 天亮前逃出</p>
+      </div>
+    </section>
+
+    <section id="howScreen" class="overlay hidden">
+      <div class="panel">
+        <h2 id="howTitle"></h2>
+        <div id="howBody" class="howBody"></div>
+        <button id="howClose" class="bigBtn"></button>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="overlay hidden">
+      <div class="panel smallPanel">
+        <h2 id="pauseTitle"></h2>
+        <button id="resumeBtn" class="bigBtn"></button>
+        <button id="loreBtn" class="ghostBtn"></button>
+        <button id="restartBtn" class="ghostBtn"></button>
+        <button id="toTitleBtn" class="ghostBtn"></button>
+      </div>
+    </section>
+
+    <section id="puzzleScreen" class="overlay hidden">
+      <div class="panel puzzlePanel">
+        <h2 id="puzzleTitle"></h2>
+        <p id="puzzleText" class="story"></p>
+        <div id="puzzleBody"></div>
+        <button id="puzzleClose" class="ghostBtn"></button>
+      </div>
+    </section>
+
+    <section id="winScreen" class="overlay hidden">
+      <div class="panel">
+        <p class="kicker">ESCAPED</p>
+        <h2 id="winTitle"></h2>
+        <div id="winStars"></div>
+        <p id="winStats" class="story"></p>
+        <button id="againBtn" class="bigBtn"></button>
+        <button id="winTitleBtn" class="ghostBtn"></button>
+      </div>
+    </section>
+  </section>
+
+  <footer id="inventoryBar">
+    <span id="invLabel"></span>
+    <div id="inventory"></div>
+    <span id="selectedHint"></span>
+  </footer>
+  <p id="rotateHint">📱 建議橫向遊玩 · Landscape recommended</p>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
