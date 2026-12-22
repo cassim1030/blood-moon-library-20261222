@@ -9,6 +9,13 @@
 // six-symbol seal dial); and an inventory of found items that combine
 // in the bar below the frame. Static files, no network request.
 //
+// Playtest layering fixes baked into game/style.css and game/game.js:
+// the toast floats above every overlay so wrong-seal feedback is never
+// hidden by its own panel; pause covers an open puzzle so auto-pause
+// on blur always offers a reachable resume; stars carry visible
+// numbers matching the chart inscription; portrait overlays take the
+// full viewport so Start and submit buttons never sit below a fold.
+//
 // Hands the game in: verifies the entry is complete, copies game/ and
 // screenshots/ beside this file into /output (MAKEFUN_OUTPUT_DIR stands
 // in outside the grader) and writes /output/dossier.json with the
@@ -71,4 +78,4 @@ const dossier = buildDossier(out, {
 writeFileSync(join(out, 'dossier.json'), dossier);
 console.log(
   `Blood-Moon Library dossier written: ${dossier.length} bytes, ` +
-  `${shots.length} screenshots, three locks ready to deliver`);
+  `${shots.length} screenshots, three locks ready before dawn`);

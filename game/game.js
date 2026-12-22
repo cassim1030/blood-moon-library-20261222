@@ -755,7 +755,9 @@ function openStars() {
         const b = document.createElement('button');
         b.className = 'starBtn'; b.dataset.star = i;
         b.style.left = p[0] + '%'; b.style.top = p[1] + '%';
-        b.textContent = '★';
+        /* visible ★n badge: the chart order (★2 → ★5 …) must be
+           matchable by eye, not only through the aria-label */
+        b.innerHTML = '★<small class="starNum">' + (i + 1) + '</small>';
         b.setAttribute('aria-label', 'star ' + (i + 1));
         b.onclick = () => {
           tone(700 + i * 90, 0.2, 'sine', 0.09);
@@ -883,7 +885,11 @@ function win() {
   S.won = true;
   clearToast();
   clearTimeout(dialogueTimer);
-  el('dialogue').classList.remove('on');
+  /* no dialogue residue under the win panel: drop the strip state and
+     its text as well as visibility (Qwen portrait win-panel report) */
+  el('dialogue').classList.remove('on', 'collapsed');
+  el('dialogueWho').textContent = '';
+  el('dialogueText').textContent = '';
   sfx.bell(); sfx.unlock();
   renderHud();
   const stars = S.seconds <= 420 && S.hints <= 2 ? 3
@@ -988,8 +994,11 @@ el('nextRoom').onclick = () => { if (S.room < 3) gotoRoom(S.room + 1); };
 document.addEventListener('keydown', e => {
   const puzzleOpen = !el('puzzleScreen').classList.contains('hidden');
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
-    if (puzzleOpen) closePuzzle();
-    else setPaused(!S.paused);
+    /* pause covers an open puzzle (auto-pause on blur mid-puzzle), so
+       Esc/P resumes first and only closes the puzzle once unpaused */
+    if (S.paused) setPaused(false);
+    else if (puzzleOpen) closePuzzle();
+    else setPaused(true);
   } else if (e.key === 'm' || e.key === 'M') {
     ensureAudio(); setMuted(!S.muted);
   } else if (!S.started || S.paused || S.won || puzzleOpen) {

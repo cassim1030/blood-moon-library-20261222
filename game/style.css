@@ -47,7 +47,10 @@ body{background:radial-gradient(120% 90% at 50% 0%,#2B2133 0%,#0D0B12 62%)}
   background:rgba(43,33,51,.88);color:#EAE4D3;font-size:16px;cursor:pointer}
 .iconBtn.wide{border-radius:999px;padding:0 12px;font-family:inherit}
 .iconBtn:hover{background:#9B1D20}
-#toast{position:absolute;top:16%;left:50%;transform:translate(-50%,-8px);z-index:30;
+/* Toast sits above every overlay (puzzle 40 / win 45 / pause 50 / how 55)
+   so wrong-seal and wrong-star feedback is never hidden behind the panel
+   that triggered it (Hy4 must-fix: blind final-seal play had no feedback). */
+#toast{position:absolute;top:16%;left:50%;transform:translate(-50%,-8px);z-index:60;
   background:rgba(13,11,18,.9);border:1px solid #FFB703;color:#FFB703;padding:9px 18px;
   border-radius:999px;font-size:clamp(14px,2.4vw,20px);opacity:0;
   transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;max-width:88%}
@@ -88,6 +91,13 @@ body{background:radial-gradient(120% 90% at 50% 0%,#2B2133 0%,#0D0B12 62%)}
 .overlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;
   justify-content:center;background:rgba(13,11,18,.45);padding:14px}
 .overlay.hidden{display:none}
+/* Layer order: puzzle/title 40 < win 45 < pause 50 < how/lore 55 < toast 60.
+   Pause must cover an open puzzle: switching away mid-puzzle auto-pauses,
+   and the resume button has to be reachable on return (Hy4 must-fix —
+   same z-index with pause earlier in the DOM left it buried, Esc-only). */
+#winScreen{z-index:45}
+#pauseScreen{z-index:50}
+#howScreen{z-index:55}
 .panel{background:linear-gradient(165deg,rgba(43,33,51,.96),rgba(13,11,18,.97));
   border:1px solid rgba(255,183,3,.5);border-radius:18px;
   padding:clamp(16px,3.4vw,34px);max-width:640px;width:100%;text-align:center;
@@ -164,6 +174,11 @@ h2{margin:6px 0 10px;font-size:clamp(20px,3.6vw,30px);letter-spacing:.18em}
   background:transparent;color:#EAE4D3;font-size:30px;cursor:pointer;
   text-shadow:0 0 12px rgba(255,183,3,.8)}
 .starBtn.lit{color:#FFB703;transform:scale(1.25)}
+/* Visible star numbers (★1-★5) so the chart inscription can be matched
+   by eye, not only by aria-label (Hy4 fairness suggestion). */
+.starBtn .starNum{position:absolute;right:1px;bottom:0;font-size:12px;
+  font-style:normal;font-weight:bold;color:#FFB703;line-height:1;
+  text-shadow:0 1px 4px #000,0 0 6px rgba(0,0,0,.9);pointer-events:none}
 .sealRow{display:flex;justify-content:center;gap:16px;margin:16px 0}
 .sealDial{text-align:center}
 .sealSym{width:78px;height:78px;border-radius:16px;border:2px solid rgba(255,183,3,.65);
@@ -187,4 +202,19 @@ h2{margin:6px 0 10px;font-size:clamp(20px,3.6vw,30px);letter-spacing:.18em}
   .invItem{width:48px;height:48px;font-size:23px}
   #selectedHint{order:3;flex-basis:100%;max-width:none;font-size:12px;min-height:16px}
   .hotspot .dot{width:11px;height:11px;margin:-5.5px}
+}
+/* Portrait phones: the 16/9 stage is only ~219px tall at 390px wide, so a
+   panel confined to it buried the title Start and puzzle submit buttons
+   below a scroll fold (Hy4/Qwen). Overlays go full-viewport in portrait,
+   panels cap at 94dvh and scroll, and the primary button sticks to the
+   panel bottom so it is always reachable without hunting. */
+#winStats{overflow-wrap:break-word;max-height:38dvh;overflow:auto}
+@media (orientation:portrait) and (max-width:640px){
+  .overlay{position:fixed;inset:0;padding:10px}
+  .panel{max-height:94dvh;padding:16px 14px}
+  .panel .bigBtn{position:sticky;bottom:0}
+  h1{font-size:40px}
+  .story{font-size:14px;line-height:1.55}
+  .starField{height:210px}
+  #winStars{font-size:38px}
 }
