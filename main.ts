@@ -15,6 +15,12 @@
 // on blur always offers a reachable resume; stars carry visible
 // numbers matching the chart inscription; portrait overlays take the
 // full viewport so Start and submit buttons never sit below a fold.
+// Short landscape phones (844x390, 667x375) get the same treatment:
+// fixed full-viewport overlays, 96dvh panels, a sticky primary
+// button, and two-column puzzle panels (clue left, dial right, close
+// under the clue) so Start and every puzzle action/close button fit
+// one screen with no scrolling; the brass-key and open-book hotspot
+// centres are staggered so neither covers the other in portrait.
 //
 // Hands the game in: verifies the entry is complete, copies game/ and
 // screenshots/ beside this file into /output (MAKEFUN_OUTPUT_DIR stands

@@ -291,8 +291,11 @@ const HOTSPOTS = {
     { id: 'cat1', x: 4, y: 62, w: 9, h: 14, zh: '睡貓', en: 'Sleeping Cat' },
     { id: 'books', x: 13, y: 38, w: 20, h: 52, zh: '書架', en: 'Bookshelf' },
     { id: 'papers', x: 58, y: 84, w: 22, h: 14, zh: '地毯上的紙', en: 'Papers' },
-    { id: 'deskBook', x: 84, y: 67, w: 13, h: 11, zh: '攤開的書', en: 'Open Book' },
-    { id: 'brassKey', x: 84, y: 78, w: 8, h: 9, zh: '黃銅鑰匙', en: 'Brass Key',
+    /* deskBook/brassKey centres staggered apart (was same x, 11% apart):
+       on a portrait stage that is ~24px, inside the 44px touch target,
+       so the key covered the open book's centre (Claude advisor note). */
+    { id: 'deskBook', x: 80, y: 58, w: 13, h: 11, zh: '攤開的書', en: 'Open Book' },
+    { id: 'brassKey', x: 88, y: 80, w: 8, h: 9, zh: '黃銅鑰匙', en: 'Brass Key',
       hide: () => has('brassKey') || has('oiledKey') || flag('door1') },
     { id: 'drawer', x: 73, y: 80, w: 12, h: 12, zh: '書桌抽屜', en: 'Desk Drawer' },
     { id: 'padlock', x: 50, y: 60, w: 11, h: 16, zh: '大門封印鎖', en: 'Sealed Door' },
